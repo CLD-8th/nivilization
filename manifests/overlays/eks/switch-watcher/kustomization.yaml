@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - serviceaccount.yaml
+  - deployment.yaml
+configMapGenerator:
+  - name: switch-watcher
+    namespace: nivilization
+    literals:
+      - ONPREM_TARGETS=192.168.200.11:30080,192.168.200.12:30080
+      - HEALTH_PATH=/actuator/health/readiness
+      - HEALTH_OK_CODES=200
+      - ONPREM_TG_NAME=team05-prod-tg-onprem
+      - PROBE_TIMEOUT_SEC=2            # 이 시간 안에 2xx 가 아니면 그 대상은 실패
+      - INTERVAL_SEC=5
+      - FAIL_THRESHOLD=3               # 연속 실패 횟수
+      - INVOKE_TIMEOUT_SEC=10
+      - LATENCY_PATH=/api/v1/games/9223372036854775807/result
+      - LATENCY_OK_CODES=404 
+      - INVOKE_INTERVAL_SEC=30         # 실패 지속 중 재호출 간격 (Lambda QUIET_SEC 300 보다 짧게)
+      - HEARTBEAT_INTERVAL_SEC=60 
+      - SWITCH_FUNCTION=team05-prod-switch
+  - name: switch-watcher-script
+    namespace: nivilization
+    files:
+      - watch.sh
+ 

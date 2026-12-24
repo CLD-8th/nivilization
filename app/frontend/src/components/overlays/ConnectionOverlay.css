@@ -1,0 +1,26 @@
+.game-connection-status { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.game-connection-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--color-success); flex: none; }
+.game-connection-status--delayed .game-connection-dot, .game-connection-status--recovering .game-connection-dot { background: #e4bd61; }
+.game-connection-status--disconnected .game-connection-dot { background: var(--color-danger); }
+.game-menu-toggle:disabled { opacity: .45; }
+.connection-delay-banner {
+    position: absolute; z-index: 7; top: 56px; left: 50%; transform: translateX(-50%);
+    width: max-content; max-width: calc(100% - 32px); display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px;
+    padding: 9px 12px; background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid #846b37; border-radius: 3px; font-size: 12px;
+}
+.connection-delay-banner small { display: block; color: #eacb8c; font-size: 10px; }
+.connection-delay-banner button { background: #372c1a; color: var(--color-warning); border: 1px solid #846b37; padding: 5px 8px; border-radius: 2px; font-size: 11px; }
+.connection-modal.modal { background: var(--color-panel); color: var(--color-text); border: 1px solid var(--color-border); width: min(480px, calc(100vw - 32px)); padding: 22px; border-radius: 5px; }
+.connection-modal .modal-header { border-color: var(--color-border); justify-content: center; text-align: center; }
+.connection-modal .modal-header h2 { font-size: 18px; }
+.connection-modal::backdrop { background: #07080abb; }
+.connection-modal-content { display: grid; justify-items: center; gap: 16px; text-align: center; }
+.connection-modal-content p { font-size: 13px; line-height: 1.6; }
+.connection-modal-content small { color: var(--color-text-muted); font-size: 11px; line-height: 1.5; }
+.connection-symbol { color: var(--color-danger); font-size: 34px; line-height: 1; }
+.connection-stale { display: grid; gap: 6px; width: 100%; padding: 12px; background: var(--color-bg); font-size: 12px; color: #e4bd61; }
+.connection-recover-button { background: var(--color-text); color: var(--color-bg); font-weight: 700; border: 1px solid var(--color-text); border-radius: 3px; padding: 10px 15px; width: 100%; }
+.connection-recover-button:focus-visible, .connection-delay-banner button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.connection-spinner { display: inline-block; width: 28px; height: 28px; border: 2px solid #565a62; border-top-color: #e4bd61; border-radius: 50%; animation: connection-spin 1s linear infinite; }
+@keyframes connection-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .connection-spinner { animation: none; } }

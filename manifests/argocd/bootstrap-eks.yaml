@@ -1,0 +1,23 @@
+# EKS 관리 EC2에서 한 번 등록하는 모니터링 상위 Application.
+# 이후 main에 머지된 하위 Application을 EKS Argo CD에 자동 반영한다.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring-bootstrap
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:<github_org>/project3-team05-nivilization-manifests.git
+    targetRevision: main
+    # EKS용 Prometheus와 Grafana Application만 읽는다.
+    path: argocd/monitoring/eks
+  destination:
+    # 이 Argo CD가 실행 중인 클러스터에 하위 Application을 등록한다.
+    # 실제 Prometheus·Grafana 리소스의 배포 위치는 각 하위 Application에서 지정한다.
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      # 클러스터에서 하위 Application을 직접 수정하면 Git 설정으로 되돌린다.
+      selfHeal: true

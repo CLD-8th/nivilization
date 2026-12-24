@@ -1,0 +1,45 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/games/{gameId}/countries"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "countries": [
+          {
+            "countryId": "1",
+            "name": "위",
+            "isAlive": true,
+            "territoryCount": 2
+          },
+          {
+            "countryId": "2",
+            "name": "촉",
+            "isAlive": true,
+            "territoryCount": 1
+          },
+          {
+            "countryId": "3",
+            "name": "오",
+            "isAlive": false,
+            "territoryCount": 0
+          }
+        ]
+      }
+    }
+  },
+  "errors": [
+    {
+      "status": 400,
+      "code": "INVALID_REQUEST",
+      "when": "gameId 형식 오류"
+    },
+    {
+      "status": 404,
+      "code": "GAME_NOT_FOUND",
+      "when": "존재하지 않는 게임 조회"
+    }
+  ]
+}

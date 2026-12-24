@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-of-apps-demo-proof
+  namespace: monitoring
+data:
+  purpose: "app-of-apps-auto-registration"
+  managed-by: "argocd"
+  test-date: "2026-12-22"

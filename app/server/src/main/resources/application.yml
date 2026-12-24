@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: nivilization-server
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/nivilization}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # 서버가 시작할 때 db/schema.sql을 실행해 테이블을 만든다. 파일이 CREATE TABLE IF NOT EXISTS라 다시 실행해도 안전하다.
+  # 인프라를 매일 지우고 다시 만들어서 RDS가 비어 있는 채로 시작하기 때문이다. 끄려면 DB_INIT_MODE=never
+  # (온프레미스는 RDS에 닿지 않아도 시작해야 하므로 never로 둔다)
+  sql:
+    init:
+      mode: ${DB_INIT_MODE:always}
+      schema-locations: classpath:db/schema.sql
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      # ElastiCache는 전송 암호화(TLS)가 필수라서 EKS에서는 REDIS_SSL=true로 켠다. 로컬 Redis는 끈다
+      ssl:
+        enabled: ${REDIS_SSL:false}
+
+# 환경: eks, onprem, local. 같은 이미지를 두 클러스터에 배포하므로 이 값으로만 구분한다
+app:
+  environment: ${APP_ENVIRONMENT:local}
+  extend-k: ${APP_EXTEND_K:80}
+  events:
+    ingestion:
+      interval-ms: ${EVENT_INGESTION_INTERVAL_MS:200}
+
+server:
+  shutdown: graceful
+
+# 상태 확인은 앱과 같은 포트. ALB와 Kubernetes가 같은 경로를 호출한다 (API-SYS-001, 002)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        # 준비 상태에는 필수 의존성(Redis)을 반영한다. 못 붙으면 트래픽을 받지 않는다 (API-SYS-002).
+        # 생존 상태(liveness)에는 외부 의존성을 넣지 않는다 (API-SYS-001)
+        readiness:
+          include: readinessState,redis

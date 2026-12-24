@@ -1,0 +1,17 @@
+# nivilization Pod 를 hybrid 스택의 team05-prod-tg-game 에 등록
+# ALB 의 게임 API 경로 규칙이 tg-game 으로 보내므로 tg-eks 와 같은 Service 를 연결함
+# TG ARN 은 매일 destroy/apply 로 바뀌므로 ARN 대신 이름으로 찾음 (targetGroupName)
+apiVersion: elbv2.k8s.aws/v1beta1
+kind: TargetGroupBinding
+metadata:
+  name: nivilization-tg-game
+  namespace: nivilization
+  annotations:
+    # LB Controller CRD 가 아직 없을 때 ArgoCD dry-run 실패로 앱 전체가 막히지 않게
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  targetGroupName: team05-prod-tg-game
+  targetType: ip
+  serviceRef:
+    name: nivilization-server
+    port: 8080

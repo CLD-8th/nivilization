@@ -1,0 +1,19 @@
+{
+  "AlarmName": "team05-prod-perf-rds-swap",
+  "ActionsEnabled": false,
+  "Threshold": 104857600,
+  "ComparisonOperator": "GreaterThanThreshold",
+  "EvaluationPeriods": 3,
+  "DatapointsToAlarm": 3,
+  "TreatMissingData": "missing",
+  "Namespace": "AWS/RDS",
+  "MetricName": "SwapUsage",
+  "Dimensions": [
+    {
+      "Name": "DBInstanceIdentifier",
+      "Value": "team05-prod-db"
+    }
+  ],
+  "Period": 60,
+  "Statistic": "Average"
+}

@@ -1,0 +1,657 @@
+{
+  "start": "-PT3H",
+  "periodOverride": "inherit",
+  "widgets": [
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ALB - Requests per second",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Average",
+        "metrics": [
+          [
+            "AWS/ApplicationELB",
+            "RequestCount",
+            "LoadBalancer",
+            "app/team05-prod-alb/16e78bdc49673ce1",
+            {
+              "id": "m1",
+              "stat": "Sum",
+              "visible": false
+            }
+          ],
+          [
+            {
+              "expression": "m1/PERIOD(m1)",
+              "label": "RPS",
+              "id": "e1"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ALB - Target Response Time (seconds)",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Average",
+        "metrics": [
+          [
+            "AWS/ApplicationELB",
+            "TargetResponseTime",
+            "LoadBalancer",
+            "app/team05-prod-alb/16e78bdc49673ce1",
+            {
+              "stat": "p95",
+              "label": "p95"
+            }
+          ],
+          [
+            "AWS/ApplicationELB",
+            "TargetResponseTime",
+            "LoadBalancer",
+            "app/team05-prod-alb/16e78bdc49673ce1",
+            {
+              "stat": "p99",
+              "label": "p99"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ALB - HTTP 5XX",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Sum",
+        "metrics": [
+          [
+            "AWS/ApplicationELB",
+            "HTTPCode_ELB_5XX_Count",
+            "LoadBalancer",
+            "app/team05-prod-alb/16e78bdc49673ce1"
+          ],
+          [
+            "AWS/ApplicationELB",
+            "HTTPCode_Target_5XX_Count",
+            "LoadBalancer",
+            "app/team05-prod-alb/16e78bdc49673ce1"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "ALB - Healthy Targets",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Minimum",
+        "metrics": [
+          [
+            "AWS/ApplicationELB",
+            "HealthyHostCount",
+            "LoadBalancer",
+            "app/team05-prod-alb/16e78bdc49673ce1",
+            "TargetGroup",
+            "targetgroup/team05-prod-tg-game/23f54b95072458e6",
+            {
+              "label": "Game"
+            }
+          ],
+          [
+            "AWS/ApplicationELB",
+            "HealthyHostCount",
+            "LoadBalancer",
+            "app/team05-prod-alb/16e78bdc49673ce1",
+            "TargetGroup",
+            "targetgroup/team05-prod-tg-eks/7f88b69ff9c9e7e2",
+            {
+              "label": "EKS"
+            }
+          ],
+          [
+            "AWS/ApplicationELB",
+            "HealthyHostCount",
+            "LoadBalancer",
+            "app/team05-prod-alb/16e78bdc49673ce1",
+            "TargetGroup",
+            "targetgroup/team05-prod-tg-onprem/9973729ad9d9682d",
+            {
+              "label": "OnPrem"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 12,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "EKS Nodes - CPU Utilization",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 300,
+        "stat": "Average",
+        "metrics": [
+          [
+            "AWS/EC2",
+            "CPUUtilization",
+            "InstanceId",
+            "<instance_id>"
+          ],
+          [
+            "AWS/EC2",
+            "CPUUtilization",
+            "InstanceId",
+            "<instance_id>"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 12,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "EKS Nodes - CPU Credits",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 300,
+        "stat": "Average",
+        "metrics": [
+          [
+            "AWS/EC2",
+            "CPUCreditBalance",
+            "InstanceId",
+            "<instance_id>"
+          ],
+          [
+            "AWS/EC2",
+            "CPUCreditBalance",
+            "InstanceId",
+            "<instance_id>"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 18,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Valkey - Engine CPU",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Average",
+        "metrics": [
+          [
+            "AWS/ElastiCache",
+            "EngineCPUUtilization",
+            "CacheClusterId",
+            "team05-prod-cache-002",
+            "CacheNodeId",
+            "0001"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 18,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Valkey - Memory Usage",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Average",
+        "metrics": [
+          [
+            "AWS/ElastiCache",
+            "DatabaseMemoryUsagePercentage",
+            "CacheClusterId",
+            "team05-prod-cache-002",
+            "CacheNodeId",
+            "0001"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 24,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Valkey - Connections",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Average",
+        "metrics": [
+          [
+            "AWS/ElastiCache",
+            "CurrConnections",
+            "CacheClusterId",
+            "team05-prod-cache-002",
+            "CacheNodeId",
+            "0001"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 24,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "RDS - CPU Utilization",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Average",
+        "metrics": [
+          [
+            "AWS/RDS",
+            "CPUUtilization",
+            "DBInstanceIdentifier",
+            "team05-prod-db"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 30,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "RDS - Freeable Memory",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Average",
+        "metrics": [
+          [
+            "AWS/RDS",
+            "FreeableMemory",
+            "DBInstanceIdentifier",
+            "team05-prod-db"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 30,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "RDS - Connections",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Average",
+        "metrics": [
+          [
+            "AWS/RDS",
+            "DatabaseConnections",
+            "DBInstanceIdentifier",
+            "team05-prod-db"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 36,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Lambda - Invocations and Errors",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Sum",
+        "metrics": [
+          [
+            "AWS/Lambda",
+            "Invocations",
+            "FunctionName",
+            "team05-prod-switch"
+          ],
+          [
+            "AWS/Lambda",
+            "Errors",
+            "FunctionName",
+            "team05-prod-switch"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 36,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Lambda - Duration (ms)",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "stacked": false,
+        "period": 60,
+        "stat": "Average",
+        "metrics": [
+          [
+            "AWS/Lambda",
+            "Duration",
+            "FunctionName",
+            "team05-prod-switch",
+            {
+              "stat": "Average"
+            }
+          ],
+          [
+            "AWS/Lambda",
+            "Duration",
+            "FunctionName",
+            "team05-prod-switch",
+            {
+              "stat": "Maximum"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 42,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Game API - p95 / p99",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "period": 60,
+        "stat": "Average",
+        "metrics": [
+          [
+            "AWS/ApplicationELB",
+            "TargetResponseTime",
+            "LoadBalancer",
+            "app/team05-prod-alb/16e78bdc49673ce1",
+            "TargetGroup",
+            "targetgroup/team05-prod-tg-game/23f54b95072458e6",
+            {
+              "stat": "p95",
+              "label": "p95"
+            }
+          ],
+          [
+            "AWS/ApplicationELB",
+            "TargetResponseTime",
+            "LoadBalancer",
+            "app/team05-prod-alb/16e78bdc49673ce1",
+            "TargetGroup",
+            "targetgroup/team05-prod-tg-game/23f54b95072458e6",
+            {
+              "stat": "p99",
+              "label": "p99"
+            }
+          ]
+        ],
+        "yAxis": {
+          "left": {
+            "min": 0,
+            "label": "Seconds"
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 42,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Game API - Target 5XX Rate",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "period": 60,
+        "stat": "Sum",
+        "metrics": [
+          [
+            "AWS/ApplicationELB",
+            "RequestCount",
+            "LoadBalancer",
+            "app/team05-prod-alb/16e78bdc49673ce1",
+            "TargetGroup",
+            "targetgroup/team05-prod-tg-game/23f54b95072458e6",
+            {
+              "id": "req",
+              "visible": false
+            }
+          ],
+          [
+            "AWS/ApplicationELB",
+            "HTTPCode_Target_5XX_Count",
+            "LoadBalancer",
+            "app/team05-prod-alb/16e78bdc49673ce1",
+            "TargetGroup",
+            "targetgroup/team05-prod-tg-game/23f54b95072458e6",
+            {
+              "id": "err",
+              "visible": false
+            }
+          ],
+          [
+            {
+              "expression": "IF(req>0,100*FILL(err,0)/req)",
+              "label": "Target 5XX Rate (%)",
+              "id": "rate"
+            }
+          ]
+        ],
+        "yAxis": {
+          "left": {
+            "min": 0,
+            "label": "Percent"
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 48,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "RDS - Swap Usage",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "period": 60,
+        "stat": "Average",
+        "metrics": [
+          [
+            "AWS/RDS",
+            "SwapUsage",
+            "DBInstanceIdentifier",
+            "team05-prod-db"
+          ]
+        ],
+        "yAxis": {
+          "left": {
+            "min": 0,
+            "label": "Bytes"
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 48,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Valkey - Evictions",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "period": 60,
+        "stat": "Sum",
+        "metrics": [
+          [
+            "AWS/ElastiCache",
+            "Evictions",
+            "CacheClusterId",
+            "team05-prod-cache-002",
+            "CacheNodeId",
+            "0001"
+          ]
+        ],
+        "yAxis": {
+          "left": {
+            "min": 0,
+            "label": "Count"
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 54,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Lambda - Error Rate",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "period": 60,
+        "stat": "Sum",
+        "metrics": [
+          [
+            "AWS/Lambda",
+            "Invocations",
+            "FunctionName",
+            "team05-prod-switch",
+            {
+              "id": "inv",
+              "visible": false
+            }
+          ],
+          [
+            "AWS/Lambda",
+            "Errors",
+            "FunctionName",
+            "team05-prod-switch",
+            {
+              "id": "err",
+              "visible": false
+            }
+          ],
+          [
+            {
+              "expression": "IF(inv>0,100*FILL(err,0)/inv)",
+              "label": "Error Rate (%)",
+              "id": "rate"
+            }
+          ]
+        ],
+        "yAxis": {
+          "left": {
+            "min": 0,
+            "label": "Percent"
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 54,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Lambda - Throttles",
+        "region": "ap-northeast-2",
+        "view": "timeSeries",
+        "period": 60,
+        "stat": "Sum",
+        "metrics": [
+          [
+            "AWS/Lambda",
+            "Throttles",
+            "FunctionName",
+            "team05-prod-switch"
+          ]
+        ],
+        "yAxis": {
+          "left": {
+            "min": 0,
+            "label": "Count"
+          }
+        }
+      }
+    }
+  ]
+}

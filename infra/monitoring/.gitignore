@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.log
+*.prom
+*.headers
+*.timestamp
+*.tar.gz
+*.csv
+*.env
+.env*
+run-*/
+actuator-before/
+actuator-during/
+actuator-after/
+summary.txt

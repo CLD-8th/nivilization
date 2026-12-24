@@ -1,0 +1,23 @@
+{
+  "AlarmName": "team05-prod-perf-game-unhealthy",
+  "ActionsEnabled": false,
+  "Threshold": 1,
+  "ComparisonOperator": "LessThanThreshold",
+  "EvaluationPeriods": 2,
+  "DatapointsToAlarm": 2,
+  "TreatMissingData": "missing",
+  "Namespace": "AWS/ApplicationELB",
+  "MetricName": "HealthyHostCount",
+  "Dimensions": [
+    {
+      "Name": "LoadBalancer",
+      "Value": "app/team05-prod-alb/16e78bdc49673ce1"
+    },
+    {
+      "Name": "TargetGroup",
+      "Value": "targetgroup/team05-prod-tg-game/23f54b95072458e6"
+    }
+  ],
+  "Period": 60,
+  "Statistic": "Minimum"
+}

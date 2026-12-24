@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: grafana-eks
+  namespace: argocd
+spec:
+  project: platform
+  sources:
+    - repoURL: https://grafana-community.github.io/helm-charts
+      chart: grafana
+      targetRevision: "14.7.1"
+      helm:
+        valuesObject:
+          service:
+            type: ClusterIP
+          admin:
+            existingSecret: grafana-admin
+            
+    - repoURL: git@github.com:<github_org>/project3-team05-nivilization-manifests.git
+      targetRevision: main
+      path: addons/grafana-eks
+  
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,237 @@
+# PR이 올라오면 바뀐 스택(network/foundation/data/eks/hybrid)만 골라 terraform plan을 돌리고
+# 결과를 PR 코멘트로 남긴다. apply는 하지 않는다 (룰북: "PR의 plan 결과를 보고 apply").
+name: terraform-plan
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "network/**"
+      - "foundation/**"
+      - "data/**"
+      - "eks/**"
+      - "hybrid/**"
+      - "modules/**"
+      - ".github/workflows/terraform-plan.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tf-plan-${{ github.event.pull_request.number }}
+  cancel-in-progress: false # 실행이 중간에 끊겨 state 잠금이 남지 않도록
+
+env:
+  AWS_REGION: ap-northeast-2
+  TF_VERSION: "1.17.1"
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+
+jobs:
+  fmt:
+    runs-on: [self-hosted, linux, team05]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.HEAD_SHA }}
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - name: terraform fmt
+        run: |
+          if ! terraform fmt -check -recursive -diff .; then
+            echo "::error::저장소 루트에서 terraform fmt -recursive 를 돌리고 다시 푸시해 주세요"
+            exit 1
+          fi
+
+  changes:
+    runs-on: [self-hosted, linux, team05]
+    outputs:
+      stacks: ${{ steps.pick.outputs.stacks }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.HEAD_SHA }}
+          fetch-depth: 0
+      - id: pick
+        name: 바뀐 스택 고르기
+        shell: bash
+        run: |
+          set -euo pipefail
+          all_stacks=(network foundation data eks hybrid)
+
+          changed=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
+
+          selected=()
+          if grep -qE '^(modules/|\.github/workflows/terraform-plan\.yml$)' <<<"$changed"; then
+            # modules/ 나 이 워크플로가 바뀌면 전체 스택을 plan
+            selected=("${all_stacks[@]}")
+          else
+            for s in "${all_stacks[@]}"; do
+              if grep -q "^$s/" <<<"$changed"; then selected+=("$s"); fi
+            done
+          fi
+
+          # PR에서 폴더가 지워진 스택은 plan할 수 없으니 뺀다
+          stacks=()
+          for s in "${selected[@]}"; do
+            if [ ! -d "$s" ]; then
+              echo "::error::$s 폴더가 없어 Plan을 실행할 수 없습니다."
+              exit 1
+            fi
+            stacks+=("$s")
+          done
+
+          # 빈 배열을 jq에 넘기면 환경에 따라 결과가 흔들리므로 빈 경우는 '[]'를 직접 쓴다.
+          if [ ${#stacks[@]} -eq 0 ]; then
+            json='[]'
+          else
+            json=$(printf '%s\n' "${stacks[@]}" | jq -R . | jq -sc .)
+          fi
+          echo "선택된 스택: $json"
+          echo "stacks=$json" >> "$GITHUB_OUTPUT"
+          
+  plan:
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write # GitHub OIDC로 AWS 역할을 받기 위함
+    needs: changes
+    if: >-
+      needs.changes.outputs.stacks != '[]' &&
+      needs.changes.outputs.stacks != '' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, team05]
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: ${{ fromJson(needs.changes.outputs.stacks) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.stack }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.HEAD_SHA }}
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }} # 예: team05-prod-gha-plan (<permissions_boundary> 경계 필수)
+          aws-region: ${{ env.AWS_REGION }}
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      
+      - name: tfvars 준비
+        env:
+          TFVARS: ${{ secrets[format('TFVARS_{0}', matrix.stack)] }}
+        run: |
+         if [ -n "$TFVARS" ]; then
+            printf '%s\n' "$TFVARS" > ci.auto.tfvars
+            echo "TFVARS_${{ matrix.stack }} 시크릿으로 ci.auto.tfvars 생성"
+          else
+            echo "TFVARS_${{ matrix.stack }} 시크릿 없음: tfvars 없이 진행"
+          fi
+
+      - name: init
+        run: terraform init -lockfile=readonly
+
+      - name: validate
+        run: terraform validate -no-color
+
+      - name: plan
+        id: plan
+        run: |
+          set +e
+          terraform plan -lock-timeout=5m -no-color -detailed-exitcode > plan.raw 2>&1
+          code=$?
+          set -e
+          # 로그와 PR 코멘트에 남기기 전에 민감 정보 가리기 (룰북: 공인 IP와 개인키는 남기지 않는다)
+          # 주의: 패턴 기반 가리기는 "보조 안전망"이지 완전한 보안 대책이 아니다.
+          # 1차 대책은 비밀을 Terraform 출력에 애초에 나오지 않게 하는 것(sensitive, 값은 TF 밖에서 관리, private 리포)이다.
+          perl -0777 -pe '
+            # PEM 형식 개인 키/인증서 블록 전체
+            s{-----BEGIN [A-Z0-9 ]*(PRIVATE KEY|CERTIFICATE)-----.*?-----END [A-Z0-9 ]*\1-----}{[REDACTED-PEM]}gs;
+          
+            # AWS Access Key ID (장기 AKIA, 임시 ASIA 등)
+            s{\b(AKIA|ASIA|AGPA|AIDA|AROA|ANPA|ANVA|AIPA)[A-Z0-9]{16}\b}{[REDACTED-AWS-KEY-ID]}g;
+            
+            # 이름이 secret/password/token/private_key 류인 속성의 문자열 값 (AWS Secret Access Key 포함)
+            s{((?:secret|password|passwd|token|private_key|api_key|access_key|credential)[A-Za-z0-9_]*"?[ \t]*[:=][ \t]*")[^"\n]+(")}{${1}[REDACTED]${2}}gi;
+            
+            # 잘 알려진 토큰 형식 (GitHub, Slack)
+            s{\b(gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,}|xox[baprs]-[A-Za-z0-9-]{10,})\b}{[REDACTED-TOKEN]}g;
+            
+            # WireGuard 키 형식(32바이트 base64, 44자)
+            s{\b[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=}{[REDACTED-KEY]}g;
+            
+            # 사설/예약 대역이 아닌 IPv4 → x.x.x.x  (0.0.0.0/0, 10.x, 192.168.x 등은 유지)
+            s{\b(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b}{
+              my ($a,$b)=($1,$2);
+              ($a==10 || $a==127 || $a==0 || ($a==172 && $b>=16 && $b<=31) || ($a==192 && $b==168)
+               || ($a==169 && $b==254) || ($a==100 && $b>=64 && $b<=127) || $a>=224) ? $& : "x.x.x.x"
+            }ge;
+          ' plan.raw > plan.txt
+          rm -f plan.raw
+          echo "exitcode=$code" >> "$GITHUB_OUTPUT"
+          cat plan.txt
+          # 0: 변경 없음, 2: 변경 있음 → 성공. 그 밖의 코드는 모두 실패
+          # (1만 실패로 보면 예상 못 한 종료 코드가 성공으로 처리될 수 있어서 허용 목록 방식으로 했다)
+          case "$code" in
+            0|2) exit 0 ;;
+            *)   echo "::error::terraform plan 실패 (exit $code)"; exit 1 ;;
+          esac
+
+      - name: PR 코멘트
+        if: always()
+        uses: actions/github-script@v7
+        env:
+          STACK: ${{ matrix.stack }}
+          CODE: ${{ steps.plan.outputs.exitcode }}
+        with:
+          script: |
+            const fs = require('fs');
+            const stack = process.env.STACK;
+            const path = `${stack}/plan.txt`;
+            let plan = fs.existsSync(path) ? fs.readFileSync(path, 'utf8') : '(plan 출력 없음:init 또는 validate 단계 로그를 확인하세요)';
+            if (plan.length > 60000) plan = '...(앞부분 생략)\n' + plan.slice(-60000);
+            
+            // 요약 줄 고르기: 리소스 변경 → 변경 없음 → output만 변경 → 오류 순서
+            const pick = (re) => (plan.match(re) || [])[0];
+            const summary =
+              pick(/^Plan: \d+ to add, \d+ to change, \d+ to destroy\..*$/m) ??
+              pick(/^No changes\..*$/m) ??
+              (/^Changes to Outputs:/m.test(plan) ? 'output 값만 변경' : undefined) ??
+              pick(/^Error: .*$/m) ??
+              '요약 없음';
+            const status = { '0': '변경 없음', '2': '변경 있음' }[process.env.CODE] ?? '실패';
+            
+            // context.sha는 merge 커밋이라 리뷰 중인 커밋과 다르다. head SHA를 보여 준다.
+            const headSha = process.env.HEAD_SHA;
+            const marker = `<!-- tf-plan:${stack} -->`;
+            const body = [
+              marker,
+              `### terraform plan · \`${stack}\` · ${status}`,
+              `- ${summary}`,
+              '',
+              '<details><summary>plan 전체 보기 (공인 IP와 키 형식 문자열은 가림)</summary>',
+              '',
+              '```text', // plan 출력은 HCL 코드가 아니라 실행 계획 텍스트라서 text
+              plan,
+              '```',
+              '</details>',
+              '',
+              `_commit ${headSha.slice(0, 7)} · [run](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})_`,
+            ].join('\n');
+            
+            // 코멘트가 100개를 넘으면 첫 페이지에서 기존 코멘트를 못 찾아 중복 생성되므로 전체 페이지를 조회한다.
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              ...context.repo, issue_number: context.issue.number, per_page: 100 });
+            const old = comments.find(c => c.body && c.body.startsWith(marker));
+            if (old) await github.rest.issues.updateComment({ ...context.repo, comment_id: old.id, body });
+            else await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });

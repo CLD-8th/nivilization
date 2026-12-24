@@ -1,0 +1,23 @@
+/* Only the real-server board uses these styles. */
+.live-board-frame { position: relative; }
+.live-board-map { display: contents; }
+.live-board-overlay {
+    position: absolute; inset: 0; z-index: 5;
+    display: grid; place-items: center;
+    background: rgba(10, 12, 16, .65);
+    padding: 12px; box-sizing: border-box;
+}
+.live-board-panel {
+    width: min(420px, 100%); max-height: 100%; overflow: auto;
+    box-sizing: border-box; padding: 20px; border: 1px solid #4b5059;
+    border-radius: 12px; background: #20242b; color: #f3f4f6;
+    text-align: center; overflow-wrap: anywhere;
+}
+.live-board-panel h2 { font-size: 1.15rem; margin: 0 0 12px; }
+.live-board-panel p { font-size: .875rem; line-height: 1.5; margin: 8px 0; }
+.live-board-panel a { display: inline-block; margin-top: 8px; color: #d4e3ff; text-decoration: underline; }
+.live-board-status { position: absolute; bottom: 0; left: 0; right: 0; margin: 0; text-align: center; pointer-events: none; font-size: .75rem; }
+
+.live-board-retry { display: block; width: 100%; margin-top: 12px; padding: 9px 12px; background: #f3f4f6; color: #20242b; border: 1px solid #d4e3ff; border-radius: 4px; font-weight: 600; cursor: pointer; }
+.live-board-retry:focus-visible { outline: 2px solid #d4e3ff; outline-offset: 3px; }
+.live-board-status a { pointer-events: auto; }

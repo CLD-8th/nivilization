@@ -1,0 +1,104 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/games/{gameId}/changes?sinceVersion=42",
+    "note": "스냅샷의 stateVersion(또는 마지막으로 받은 stateVersion)을 sinceVersion으로 보냄. 1초마다 호출"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "stateVersion": 45,
+        "serverTime": 1796173210500,
+        "changes": [
+          {
+            "version": 43,
+            "eventId": "43-0",
+            "type": "click",
+            "payload": {
+              "cellId": "2-0",
+              "countryId": "1",
+              "timerEndsAt": 1796173211000,
+              "timerGeneration": 0
+            },
+            "confirmedAt": 1796173201000
+          },
+          {
+            "version": 44,
+            "eventId": "44-0",
+            "type": "captured",
+            "payload": {
+              "cellId": "2-0",
+              "countryId": "1",
+              "prevCountry": "2",
+              "timerGeneration": 1
+            },
+            "confirmedAt": 1796173206000
+          },
+          {
+            "version": 44,
+            "eventId": "44-1",
+            "type": "released",
+            "payload": {
+              "cellId": "4-0",
+              "prevCountry": "2",
+              "timerGeneration": 1
+            },
+            "confirmedAt": 1796173206000
+          },
+          {
+            "version": 44,
+            "eventId": "44-2",
+            "type": "fallen",
+            "payload": {
+              "countryId": "2",
+              "killer": "1"
+            },
+            "confirmedAt": 1796173206000
+          },
+          {
+            "version": 45,
+            "eventId": "45-0",
+            "type": "timer_end",
+            "payload": {
+              "cellId": "3-0",
+              "timerGeneration": 2
+            },
+            "confirmedAt": 1796173210000
+          }
+        ]
+      }
+    },
+    "note": "변경이 없으면 changes는 빈 배열이고 stateVersion은 요청한 값과 같음. ID(cellId 제외)는 값이 숫자여도 문자열. cellId는 'x-y'이고 스냅샷 타일의 x, y와 맞춤. 한 version에 변경이 여러 건이면 eventId의 순번이 다름. serverTime은 화면의 카운트다운을 서버 시계에 맞추려고 넣음 [제안]"
+  },
+  "types": {
+    "click": "칸을 눌러 타이머가 시작되거나 연장됨. timerEndsAt(ms)로 카운트다운. 소유권은 그대로",
+    "captured": "타이머가 끝나 칸 주인이 바뀜. prevCountry는 빈 땅이었으면 없음",
+    "released": "땅이 끊겨 빈 땅이 됨. 그 칸의 진행 중이던 경합도 사라짐",
+    "fallen": "나라가 땅을 모두 잃어 멸망함. killer는 멸망시킨 나라",
+    "timer_end": "타이머만 끝나고 주인은 그대로(방어 성공, 인접 재확인 실패 등). 칸의 timerGeneration이 올라가고 타이머는 없어짐",
+    "game_end": "한 나라가 승리 비율에 닿아 판이 끝남. countryId가 승리 국가"
+  },
+  "errors": [
+    {
+      "status": 400,
+      "code": "INVALID_REQUEST",
+      "when": "gameId나 sinceVersion 형식 오류"
+    },
+    {
+      "status": 404,
+      "code": "GAME_NOT_FOUND",
+      "when": "존재하지 않는 게임"
+    },
+    {
+      "status": 409,
+      "code": "SNAPSHOT_REQUIRED",
+      "when": "sinceVersion이 보관 범위(최근 10,000건)보다 오래됐거나 서버의 stateVersion보다 큼(서버가 초기화된 경우 등). 스냅샷을 다시 조회함"
+    },
+    {
+      "status": 503,
+      "code": "SHARED_STATE_UNAVAILABLE",
+      "when": "Redis에 접근할 수 없음"
+    }
+  ]
+}

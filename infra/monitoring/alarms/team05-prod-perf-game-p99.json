@@ -1,0 +1,24 @@
+{
+  "AlarmName": "team05-prod-perf-game-p99",
+  "ActionsEnabled": false,
+  "Threshold": 0.2,
+  "ComparisonOperator": "GreaterThanThreshold",
+  "EvaluationPeriods": 3,
+  "DatapointsToAlarm": 2,
+  "TreatMissingData": "missing",
+  "Namespace": "AWS/ApplicationELB",
+  "MetricName": "TargetResponseTime",
+  "Dimensions": [
+    {
+      "Name": "LoadBalancer",
+      "Value": "app/team05-prod-alb/16e78bdc49673ce1"
+    },
+    {
+      "Name": "TargetGroup",
+      "Value": "targetgroup/team05-prod-tg-game/23f54b95072458e6"
+    }
+  ],
+  "Period": 60,
+  "ExtendedStatistic": "p99",
+  "EvaluateLowSampleCountPercentile": "evaluate"
+}

@@ -1,0 +1,140 @@
+
+.country-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+
+    width: 100%;
+    min-height: 180px;
+    padding: var(--space-lg);
+
+    background-color: var(--color-panel);
+    color: var(--color-text);
+
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+
+    text-align: left;
+
+    transition:
+            background-color 0.15s,
+            transform 0.15s,
+            box-shadow 0.15s,
+            border-color 0.15s;
+}
+
+.country-card:hover:not(:disabled) {
+    background-color: var(--color-secondary);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.country-card:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: none;
+}
+
+.country-card-selected,
+.country-card-selected:hover:not(:disabled) {
+    background-color: var(--color-selected);
+    border-color: var(--color-primary);
+    box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+.country-card:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4px;
+}
+
+.country-card:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.country-card-eliminated {
+    background-color: var(--color-disabled);
+}
+
+/* Country information */
+
+.country-card-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.country-symbol {
+    flex-shrink: 0;
+
+    width: 52px;
+    height: 58px;
+}
+
+.country-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.country-name {
+    font-size: var(--font-xl);
+    font-weight: 800;
+}
+
+/* Divider */
+
+.country-card-divider {
+    width: 100%;
+    height: 1px;
+
+    background-color: var(--color-border);
+}
+
+/* Status */
+
+.country-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-height: 28px;
+}
+
+.country-card-status {
+    color: var(--color-success);
+    font-size: var(--font-md);
+    font-weight: 700;
+}
+
+.country-card-selected .country-card-status {
+    color: var(--color-primary);
+}
+
+.country-status-disabled {
+    color: var(--color-text-muted);
+}
+
+.country-selected-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 28px;
+
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+
+    border-radius: var(--radius-sm);
+
+    font-size: 16px;
+    font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .country-card {
+        transition: none;
+    }
+}

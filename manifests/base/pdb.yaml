@@ -1,0 +1,13 @@
+# 노드를 비우거나 교체할 때 서버 Pod가 한꺼번에 내려가지 않게 한다(기술 과제 02).
+# 동시에 내려가도 되는 Pod는 1개다. Pod가 2개면 항상 1개는 남고, HPA로 4개가 되면 3개가 남는다.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: nivilization-server
+  labels:
+    app.kubernetes.io/name: nivilization-server
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nivilization-server

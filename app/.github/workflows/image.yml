@@ -1,0 +1,138 @@
+name: 이미지 빌드와 ECR 푸시
+
+# main에 병합되면 서버와 화면을 한 이미지로 만들어 ECR(team05/nivilization)에 올림.
+# 태그는 커밋 앞 7자리임. 이미지를 올린 뒤 매니페스트 저장소의 base/kustomization.yaml에서 newTag를 이 값으로 바꿔 main에 올림.
+# 그러면 Argo CD가 EKS와 온프레미스에 반영함. 매니페스트 저장소에 쓰는 Deploy key는 저장소 시크릿 MANIFESTS_DEPLOY_KEY에 넣어 둠.
+# AWS 역할(team05-prod-gha-ecr-push)은 이 저장소의 main 브랜치에서 실행한 워크플로만 쓸 수 있음(PR에서는 쓸 수 없음).
+# 역할 주소에 계정 번호가 들어가서 저장소 변수 AWS_ROLE_ARN에 넣어 둠(Settings > Secrets and variables > Actions > Variables).
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # AWS에 OIDC로 로그인하는 데 필요함
+  contents: read
+
+concurrency:
+  group: image
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-northeast-2
+  ECR_REPOSITORY: team05/nivilization
+
+jobs:
+  image:
+    runs-on: [self-hosted, linux, team05]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+
+      - name: 저장소 변수 확인
+        env:
+          AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+        run: |
+          if [ -z "$AWS_ROLE_ARN" ]; then
+            echo "::error::저장소 변수 AWS_ROLE_ARN이 없습니다. Settings > Secrets and variables > Actions > Variables에 team05-prod-gha-ecr-push 역할의 ARN을 넣어 주세요."
+            exit 1
+          fi
+
+      - name: 이미지 태그(커밋 앞 7자리)
+        id: tag
+        run: echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: AWS 로그인(OIDC)
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: ECR 로그인
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
+
+      # 빌드가 중간에 끊기면(러너 서버 재시작, 디스크 부족 등) buildx 빌더와 볼륨이 남아 디스크를 채운다.
+      # 이미지 빌드는 한 번에 하나만 돌므로(concurrency) 이 시점에 남아 있는 빌더는 모두 고아다. 지우고 시작한다.
+      - name: 남은 빌드 찌꺼기 정리와 디스크 확인
+        run: |
+          docker ps -a --filter name=buildx_buildkit -q | xargs -r docker rm -f
+          docker volume ls -q --filter name=buildx_buildkit | xargs -r docker volume rm
+          docker builder prune -af
+          docker image prune -f
+          df -h /
+          avail_gb=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
+          if [ "${avail_gb:-0}" -lt 2 ]; then
+            echo "::error::러너 서버 디스크 여유가 ${avail_gb}GB뿐입니다(빌드에는 2GB 이상 필요). 서버에서 불필요한 파일을 정리하거나 디스크를 늘려 주세요."
+            exit 1
+          fi
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # EKS 노드와 온프레미스 VM이 x86이라 amd64로 만든다. GIT_SHA는 응답 헤더 X-App-Version으로 나온다
+      - name: 이미지 빌드와 푸시
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          build-args: |
+            GIT_SHA=${{ steps.tag.outputs.tag }}
+          tags: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ steps.tag.outputs.tag }}
+
+      # 이미지를 올린 뒤 매니페스트 저장소의 newTag를 바꿔 main에 올린다. 키는 이 단계가 끝나면 지운다.
+      - name: 매니페스트 이미지 태그 변경
+        if: github.ref == 'refs/heads/main'
+        env:
+          MANIFESTS_DEPLOY_KEY: ${{ secrets.MANIFESTS_DEPLOY_KEY }}
+          MANIFESTS_REPO: git@github.com:<github_org>/project3-team05-nivilization-manifests.git
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ -z "$MANIFESTS_DEPLOY_KEY" ]; then
+            echo "::error::저장소 시크릿 MANIFESTS_DEPLOY_KEY가 없습니다. 매니페스트 저장소에 쓰기 권한이 있는 Deploy key의 비공개 키를 넣어 주세요."
+            exit 1
+          fi
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          umask 077
+          printf '%s\n' "$MANIFESTS_DEPLOY_KEY" > "$work/key"
+          export GIT_SSH_COMMAND="ssh -i $work/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=$work/known_hosts"
+          git clone -q --depth 1 "$MANIFESTS_REPO" "$work/manifests"
+          cd "$work/manifests"
+          git config user.name "LETUED"
+          git config user.email "<email_address>"
+          pushed=false
+          for attempt in 1 2 3; do
+            sed -i.bak -E "s/^([[:space:]]*newTag: )\"[^\"]*\"/\1\"${TAG}\"/" base/kustomization.yaml
+            rm -f base/kustomization.yaml.bak
+            if git diff --quiet; then
+              echo "newTag가 이미 ${TAG}입니다."
+              pushed=true
+              break
+            fi
+            git commit -q -am "chore: 이미지 태그를 ${TAG}로 변경 (자동)"
+            if git push -q origin HEAD:main; then
+              echo "매니페스트에 newTag ${TAG}를 올렸습니다. ($(git rev-parse --short HEAD))"
+              pushed=true
+              break
+            fi
+            echo "push가 밀려서 최신 main을 받아 다시 시도합니다. (${attempt}/3)"
+            git fetch -q origin main
+            git reset -q --hard origin/main
+          done
+          [ "$pushed" = true ] || { echo "::error::매니페스트 저장소에 newTag를 올리지 못했습니다."; exit 1; }
+
+      - name: 요약
+        run: |
+          {
+            echo "### 이미지를 ECR에 올리고 매니페스트의 태그를 바꿨습니다"
+            echo
+            echo "- 저장소: \`${ECR_REPOSITORY}\`"
+            echo "- 태그: \`${{ steps.tag.outputs.tag }}\`"
+            echo "- 배포: 매니페스트 저장소 \`base/kustomization.yaml\`의 \`newTag\`를 이 태그로 자동 변경했습니다. Argo CD가 두 클러스터에 반영합니다."
+          } >> "$GITHUB_STEP_SUMMARY"

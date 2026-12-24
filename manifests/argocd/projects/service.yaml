@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: service
+  namespace: argocd
+spec:
+  description: Nivilization application resources
+
+  sourceRepos:
+    - git@github.com:<github_org>/project3-team05-nivilization-manifests.git
+
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: nivilization
+
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+      name: nivilization
+    - group: external-secrets.io
+      kind: ClusterSecretStore
+      name: team05-prod-secrets

@@ -1,0 +1,45 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/games/{gameId}/countries/{countryId}/elimination",
+    "note": "gameId와 countryId는 양의 정수 ID를 경로에 전달한다."
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "countryId": 1,
+        "eliminatedAt": 1796173500000,
+        "killerCountryId": 2,
+        "cause": "ALL_TERRITORY_LOST",
+        "replayRange": {
+          "from": 1796173200000,
+          "to": 1796173500000
+        }
+      }
+    },
+    "note": "시간은 Unix epoch 밀리초다. replayRange.from은 게임 시작 시각, replayRange.to는 국가 멸망 확정 시각이다. 이 예시는 멸망이 완료된 국가의 조회 결과다."
+  },
+  "errors": [
+    {
+      "status": 400,
+      "code": "INVALID_REQUEST",
+      "when": "gameId 또는 countryId가 양의 정수가 아님"
+    },
+    {
+      "status": 404,
+      "code": "GAME_NOT_FOUND",
+      "when": "존재하지 않는 게임"
+    },
+    {
+      "status": 404,
+      "code": "COUNTRY_NOT_FOUND",
+      "when": "해당 게임에 등록되지 않은 국가"
+    },
+    {
+      "status": 503,
+      "code": "SHARED_STATE_UNAVAILABLE",
+      "when": "Redis에 접근할 수 없음"
+    }
+  ]
+}

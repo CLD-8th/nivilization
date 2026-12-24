@@ -1,0 +1,24 @@
+# OS, 편집기
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# 비밀 (저장소에 올리지 않음)
+.env
+.env.*
+*.pem
+*.key
+*accessKeys*.csv
+*credentials*
+kubeconfig*
+*.kubeconfig
+
+# 로그
+*.log
+
+# 빌드 산출물
+build/
+dist/
+node_modules/
+.gradle/

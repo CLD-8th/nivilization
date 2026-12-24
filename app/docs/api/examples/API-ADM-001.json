@@ -1,0 +1,56 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/games",
+    "body": {
+      "width": 4,
+      "height": 3,
+      "threshold": 0.6,
+      "initialTime": 10,
+      "maxTime": 30,
+      "countries": [
+        {
+          "countryId": "1",
+          "startCells": [
+            "0-0",
+            "1-0"
+          ]
+        },
+        {
+          "countryId": "2",
+          "startCells": [
+            "3-2"
+          ]
+        }
+      ]
+    },
+    "note": "모든 항목이 선택이고 본문이 없어도 됨. 보내지 않은 항목은 저장된 기본 설정(settings:default), 그것도 없으면 코드 기본값(19×19, 임계값 0.6, 처음 10초, 최대 30초, 연장 계수 80, 국가 1~4가 네 모서리에서 시작: 좌상단, 우상단, 좌하단, 우하단)을 씀. 요청 > 저장된 설정 > 코드 기본값 순서"
+  },
+  "response": {
+    "status": 201,
+    "body": {
+      "data": {
+        "gameId": "42",
+        "status": "RUNNING",
+        "startedAt": 1796173200000
+      }
+    }
+  },
+  "errors": [
+    {
+      "status": 400,
+      "code": "INVALID_REQUEST",
+      "when": "형식 오류, 지도 밖 시작 칸, 중복 칸, 국가 2개 미만, maxTime < initialTime"
+    },
+    {
+      "status": 403,
+      "code": "STATE_WRITE_FORBIDDEN",
+      "when": "APP_ENVIRONMENT=onprem"
+    },
+    {
+      "status": 423,
+      "code": "DEPLOYMENT_LOCKED",
+      "when": "배포 잠금 중(API-ADM-003이 설정)"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+
+:root {
+    color-scheme: dark;
+
+    /* UI/UX v1.0 — common dark theme */
+    --color-bg: #111214;
+    --color-panel: #1d2025;
+    --color-border: #41454c;
+    --color-text: #f1f1f1;
+    --color-text-muted: #a7aab0;
+
+    --color-primary: #f1f1f1;
+    --color-on-primary: #111214;
+    --color-secondary: #272a30;
+    --color-accent: #303238;
+    --color-hover: #34373e;
+    --color-selected: #303238;
+    --color-disabled: #25272b;
+
+    --color-danger: #ef8585;
+    --color-success: #91daa7;
+    --color-warning: #ffdb97;
+    --color-warning-bg: #4e3d20;
+    --color-backdrop: rgba(7, 8, 10, 0.74);
+
+    /* Shared territory colors (including read-only replay boards). */
+    --game-nation-han: #d64c4c;
+    --game-nation-wei: #4578d4;
+    --game-nation-shu: #d6ad3b;
+    --game-nation-wu: #45966a;
+    --game-neutral: #36393f;
+
+    /* Spacing */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 48px;
+
+    /* Radius */
+    --radius-sm: 2px;
+    --radius-md: 3px;
+    --radius-lg: 4px;
+    --radius-xl: 5px;
+
+    /* Border */
+    --border-width: 1px;
+
+    /* Shadow */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.22);
+    --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.32);
+    --shadow-lg: 0 12px 30px rgba(0, 0, 0, 0.45);
+
+    /* Font */
+    --font-family: Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif;
+    --font-sm: 12px;
+    --font-md: 14px;
+    --font-lg: 18px;
+    --font-xl: 24px;
+    --font-title: 32px;
+    --font-display: 48px;
+
+    /* Z-index */
+    --z-modal: 100;
+    --z-overlay: 200;
+}

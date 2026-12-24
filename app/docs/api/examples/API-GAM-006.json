@@ -1,0 +1,109 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/games/{gameId}/tiles/{tileId}/click",
+    "headers": {
+      "Cookie": "NIV_ID=<토큰>",
+      "Idempotency-Key": "<클릭마다 새로 만든 UUID. 같은 요청을 재전송할 때만 같은 값>"
+    },
+    "body": {
+      "timerGeneration": 0
+    },
+    "note": "tileId는 스냅샷 타일의 tileId(그 판의 RDS Tiles 번호). timerGeneration은 스냅샷이나 변경분에서 본 그 칸의 값"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "code": "ACCEPTED",
+        "acceptedAt": 1796173201000,
+        "timerEndsAt": 1796173211000,
+        "timerGeneration": 0,
+        "stateVersion": 43
+      }
+    },
+    "note": "승인은 타이머와 마지막 클릭 정보가 갱신되었다는 뜻이고 소유권 확정이 아님. 칸이 내 것이 되는 것은 타이머가 끝난 뒤 변경분(captured)으로 받음. 같은 Idempotency-Key로 60초 안에 다시 보내면 처음 응답을 그대로 돌려줌. 내 땅도 누를 수 있음(수비)"
+  },
+  "errors": [
+    {
+      "status": 400,
+      "code": "INVALID_REQUEST",
+      "when": "형식 오류, Idempotency-Key 없음"
+    },
+    {
+      "status": 401,
+      "code": "IDENTITY_REQUIRED",
+      "when": "NIV_ID 쿠키 없음"
+    },
+    {
+      "status": 401,
+      "code": "IDENTITY_INVALID",
+      "when": "서버가 모르는 토큰"
+    },
+    {
+      "status": 403,
+      "code": "STATE_WRITE_FORBIDDEN",
+      "when": "APP_ENVIRONMENT=onprem"
+    },
+    {
+      "status": 404,
+      "code": "GAME_NOT_FOUND",
+      "when": "존재하지 않는 게임"
+    },
+    {
+      "status": 404,
+      "code": "TILE_NOT_FOUND",
+      "when": "그 판에 없는 칸"
+    },
+    {
+      "status": 409,
+      "code": "GAME_NOT_STARTED",
+      "when": "시작 전인 판"
+    },
+    {
+      "status": 409,
+      "code": "GAME_ALREADY_FINISHED",
+      "when": "끝난 판"
+    },
+    {
+      "status": 409,
+      "code": "NO_COUNTRY_MEMBERSHIP",
+      "when": "국가를 고르지 않음"
+    },
+    {
+      "status": 409,
+      "code": "COUNTRY_NOT_ALIVE",
+      "when": "멸망한 국가"
+    },
+    {
+      "status": 409,
+      "code": "CELL_NOT_ADJACENT",
+      "when": "내 땅이거나 내 땅과 상하좌우로 맞닿은 칸이 아님"
+    },
+    {
+      "status": 409,
+      "code": "STALE_TIMER_GENERATION",
+      "when": "요청의 timerGeneration이 그 칸의 현재 값과 다름. 상태를 다시 받음"
+    },
+    {
+      "status": 409,
+      "code": "CLICK_AFTER_TIMER_EXPIRED",
+      "when": "그 칸의 타이머가 이미 끝나 판정을 기다리는 중"
+    },
+    {
+      "status": 409,
+      "code": "CELL_ALREADY_CLICKED",
+      "when": "소유권이 바뀌기 전에 같은 사용자가 같은 칸을 다시 누름"
+    },
+    {
+      "status": 409,
+      "code": "IDEMPOTENCY_KEY_REUSED",
+      "when": "같은 Idempotency-Key를 다른 사용자나 칸에 씀"
+    },
+    {
+      "status": 503,
+      "code": "SHARED_STATE_UNAVAILABLE",
+      "when": "Redis에 접근할 수 없음"
+    }
+  ]
+}

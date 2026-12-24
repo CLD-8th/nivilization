@@ -1,0 +1,70 @@
+2026-12-16 | da-goong | fix: index.py 복귀 기준 변경
+2026-12-16 | da-goong | fix: switch-alert 반복 전환 알림만 설정. 자동 복귀 제한은 막지 않음
+2026-12-16 | da-goong | fix: switch 복귀 기준 변경
+2026-12-16 | Han019 | fix: EKS 노드그룹 크기 조정
+2026-12-16 | Han019 | feat: 온프레미스 Prometheus를 위한 인바운드 규칙 추가(19090)
+2026-12-15 | dakyeong | fix: limit (#38)
+2026-12-15 | LETUED | style: grafana-secret.tf terraform fmt 정렬
+2026-12-15 | LETUED | feat(eks): 리플레이 기록 파일 S3 버킷과 서버 Pod 권한 추가
+2026-12-15 | Han019 | feat: Grafana용 secret 생성
+2026-12-15 | dakyeong | feat(hybrid): 전환 Slack 알림(웹훅)과 운영 알람 추가 (#35)
+2026-12-15 | janghanyoung | feat: add performance monitoring and load test tools (#36)
+2026-12-14 | LETUED | style: terraform fmt 적용 (db-secret, rds 모듈)
+2026-12-11 | da-goong | feat: lambda 리소스 추가
+2026-12-11 | da-goong | feat: Lambda 기반 자동 장애 전환 및 복귀 구성
+2026-12-11 | da-goong | feat: 감시pod 추가
+2026-12-10 | da-goong | fix: workflow runs on 관리자 EC2에서 돌리게 변경
+2026-12-10 | da-goong | feat: ALB -> EKS파드(8080)추가
+2026-12-10 | da-goong | fix: 화면용 / 규칙 추가(EKS)
+2026-12-10 | da-goong | fix: healthcheck default 값 변경
+2026-12-10 | Han019 | fix: ALB HTTP 요청을 HTTPS로 리다이렉트
+2026-12-10 | da-goong | fix: admin-ec2 용량 변경
+2026-12-10 | da-goong | 앱 저장소 ID 수정
+2026-12-09 | da-goong | fix: workflow ssm 권한 부여
+2026-12-09 | da-goong | feat: eso.tf 추가
+2026-12-09 | Han019 | feat: ALB Controller IAM Role 및 Pod Identity 구성
+2026-12-09 | da-goong | fix: cidr 변수
+2026-12-09 | da-goong | fix: cidr_block 변수로 변경
+2026-12-09 | da-goong | hybrid: game 리스너 규칙 5개씩 분할, WG Hub SG에 EKS NodePort 규칙 코드화
+2026-12-09 | da-goong | feat(data): RDS 비밀번호를 team05/prod/db 시크릿으로 관리 (password_wo)
+2026-12-09 | Han019 | fix: 인바운드 규칙 추가(eks-> 온프레미스)
+2026-12-09 | da-goong | fix: valkey default 값 single-az로 변경
+2026-12-09 | da-goong | fix(foundation): add linux_amd64 hashes for CI
+2026-12-09 | Han019 | fix: eks 단일az로 변경
+2026-12-09 | Han019 | fix: eks 단일az로 변경
+2026-12-09 | da-goong | feat(foundation): import existing team05/nivilization ECR
+2026-12-09 | da-goong | fix:modules/admin-ec2/main.tf fmt
+2026-12-09 | da-goong | chore(network): add darwin_arm64 provider hashes
+2026-12-09 | da-goong | chore: sync provider lock files (aws 6.75.0, linux_amd64 + darwin_arm64)
+2026-12-08 | da-goong | fix: 버전 누락 수정,init -upgrade 실행으로 lock.hcl 새로 생성
+2026-12-08 | da-goong | style: terraform fmt -recursive
+2026-12-08 | da-goong | fix(foundation): reuse data sources from gha-plan-role, update lock
+2026-12-08 | da-goong | chore(foundation): update provider lock to aws 6.59.0
+2026-12-08 | da-goong | feat(foundation): add ECR 리포지토리, GitHub Actions ECR push role, provider 버전 변경
+2026-12-08 | Han019 | feat: ecr 생성
+2026-12-08 | da-goong | fix: workflows에 tfvar 준비 단계 추가
+2026-12-08 | Han019 | feat: ALB 설정, 도메인 Route53 설정
+2026-12-08 | Han019 | feat: ALB 설정, 도메인 Route53 설정
+2026-12-08 | da-goong | fix(foundation): plan 역할 변수에 default 추가 (CI에 tfvars 없음)
+2026-12-08 | da-goong | style: terraform fmt 적용
+2026-12-08 | Han019 | feat: EKS에서 RDS, ElastiCache 접근을 위한 보안그룹 규칙 추가
+2026-12-08 | da-goong | ci: PR plan CI 워크플로와 읽기 전용 plan 역할 추가
+2026-12-08 | Han019 | feat: ElastiCache Valkey 모듈 구현 및 접근 정책 구성
+2026-12-08 | Han019 | feat: 캐쉬 네트워크 정책 설정
+2026-12-08 | Han019 | feat: RDS 모듈 구현 및 데이터베이스 접근 정책 구성
+2026-12-08 | Han019 | feat: RDS 네트워크 정책 생성
+2026-12-04 | Han019 | fix: NAT destroy option
+2026-12-04 | Han019 | feat: EKS Cluster 구축, admin ec2 생성
+2026-12-04 | Han019 | feat: isolated Subnet에 Wireguard 라우팅 경로 추가
+2026-12-04 | Han019 | feat: 서브넷 확장 및 NAT Gateway 구성
+2026-12-04 | da-goong | chore(network,hybrid): 룰북 default_tags 변수화 및 Hub SG 정리
+2026-12-04 | da-goong | chore: tags 변수 선언 추가
+2026-12-04 | da-goong | chore(foundation): 룰북 태그 변수화
+2026-12-04 | da-goong | chore(network,hybrid): 룰북 태그 변수화
+2026-12-04 | da-goong | chore(foundation): tfstate 버킷, WG Hub SSM 역할
+2026-12-04 | da-goong | feat(network): VPC, subnet, WG hub 초안
+2026-11-26 | jeondonghwan | chore: PR이 열리면 팀장에게 리뷰 요청하는 워크플로 추가
+2026-11-26 | jeondonghwan | docs: 서비스명 반영
+2026-11-26 | jeondonghwan | fix: main 보호에 PR 조회 권한과 안전장치 추가
+2026-11-26 | jeondonghwan | ci: PR 규칙 검사, 시크릿 검사, main 보호 워크플로 추가
+2026-11-26 | jeondonghwan | chore: 초기 파일과 설계 문서 추가

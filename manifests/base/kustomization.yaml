@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: nivilization
+
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - pdb.yaml
+
+# 두 환경이 같은 이미지를 쓴다. 이미지 태그는 이곳 한 곳에서만 바꾼다(앱 저장소 CI가 올린 커밋 앞 7자리).
+# 배포는 이 newTag만 바꾸는 PR로 한다. ECR 주소는 계정 번호가 들어가지만 인증 없이는 쓸 수 없어서 저장소에 적는다.
+images:
+  - name: nivilization-server
+    newName: <aws_account>.dkr.ecr.ap-northeast-2.amazonaws.com/team05/nivilization
+    newTag: "1c55bab"
+
+# 주소와 비밀번호가 아닌 설정만 둔다. 환경마다 다른 값은 overlays에서 덮어쓴다
+configMapGenerator:
+  - name: nivilization-config
+    literals:
+      - APP_ENVIRONMENT=local
+      - APP_EXTEND_K=80
+      - REDIS_PORT=6379
+      - REDIS_SSL=true
+      # 종료 신호를 받으면 새 요청은 막고 처리 중인 요청을 마친 뒤 내려간다
+      - SERVER_SHUTDOWN=graceful
+      - SPRING_LIFECYCLE_TIMEOUT_PER_SHUTDOWN_PHASE=15s

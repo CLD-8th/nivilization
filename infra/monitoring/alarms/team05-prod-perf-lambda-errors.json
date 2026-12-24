@@ -1,0 +1,19 @@
+{
+  "AlarmName": "team05-prod-perf-lambda-errors",
+  "ActionsEnabled": false,
+  "Threshold": 1,
+  "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+  "EvaluationPeriods": 1,
+  "DatapointsToAlarm": 1,
+  "TreatMissingData": "notBreaching",
+  "Namespace": "AWS/Lambda",
+  "MetricName": "Errors",
+  "Dimensions": [
+    {
+      "Name": "FunctionName",
+      "Value": "team05-prod-switch"
+    }
+  ],
+  "Period": 60,
+  "Statistic": "Sum"
+}

@@ -1,0 +1,17 @@
+# 로컬 개발용 Redis와 MySQL. 서버는 localhost:6379, localhost:3306으로 접속함
+services:
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+  mysql:
+    image: mysql:8.4
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: nivilization
+    command: --character-set-server=utf8mb4
+    volumes:
+      # 처음 만들 때 한 번만 실행됨. 스키마를 고쳤으면 `docker compose down -v` 뒤에 다시 올림
+      - ./server/src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro

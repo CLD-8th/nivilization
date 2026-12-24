@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/identity",
+    "headers": { "Cookie": "NIV_ID=<토큰, 처음 접속이면 없음>" },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Set-Cookie": "NIV_ID=<토큰>; Max-Age=604800; Path=/; HttpOnly; SameSite=Lax; Secure" },
+    "body": {
+      "data": {
+        "userId": "42",
+        "gameId": "42",
+        "gameStatus": "RUNNING",
+        "countryId": "1",
+        "countryStatus": "ALIVE"
+      }
+    },
+    "note": "진행 중인 판이 없으면 gameId, gameStatus, countryId, countryStatus는 null. 국가를 고르지 않았으면 countryId, countryStatus가 null"
+  },
+  "errors": [
+    { "status": 401, "code": "IDENTITY_INVALID", "when": "서버가 모르는 토큰(변조, 보관 기간 지남). 쿠키를 지우는 Set-Cookie(Max-Age=0)가 함께 옴. 다시 요청하면 새 사용자" }
+  ]
+}

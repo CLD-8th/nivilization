@@ -1,0 +1,57 @@
+name: PR 규칙 검사
+
+# PR 제목의 접두사와 브랜치 이름을 검사함. 통과하지 못하면 이 검사가 실패하고
+# PR에 안내 코멘트가 달림. 실패한 PR은 병합하지 않음 (제목을 고치면 자동으로 다시 검사됨).
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  lint:
+    runs-on: [self-hosted, linux, team05]
+    steps:
+      - name: 제목과 브랜치 이름 검사
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -u
+          types='feat|fix|docs|chore|refactor|test|style|hotfix|revert'
+          title_re="^(${types})(\([a-z0-9-]+\))?: .+"
+          branch_re="^(${types})/[a-z0-9][a-z0-9-]*$"
+          marker='<!-- pr-lint -->'
+          errors=''
+
+          if ! [[ "$PR_TITLE" =~ $title_re ]]; then
+            errors+="- PR 제목에 접두사가 없거나 형식이 다릅니다. \`<타입>: <내용>\` 형식으로 고쳐 주세요. (예: \`feat: 칸 누르기 API 추가\`)"$'\n'
+          fi
+          if ! [[ "$PR_BRANCH" =~ $branch_re ]]; then
+            errors+="- 브랜치 이름이 규칙과 다릅니다. \`<타입>/<작업>\` 형식으로, 작업 부분은 소문자, 숫자, 하이픈만 쓰세요. (예: \`feat/click-api\`)"$'\n'
+          fi
+
+          existing_id=$(gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" --paginate \
+            --jq ".[] | select(.body | contains(\"${marker}\")) | .id" | head -1)
+
+          if [ -n "$errors" ]; then
+            body="${marker}"$'\n'"## PR 규칙 검사 실패"$'\n\n'"${errors}"$'\n'"허용 타입: \`${types//|/\`, \`}\`"$'\n\n'"고치면 자동으로 다시 검사됩니다. 통과하기 전에는 병합하지 마세요."
+          else
+            body="${marker}"$'\n'"## PR 규칙 검사 통과"
+          fi
+
+          if [ -n "$existing_id" ]; then
+            gh api -X PATCH "repos/${REPO}/issues/comments/${existing_id}" -f body="$body" > /dev/null
+          elif [ -n "$errors" ]; then
+            gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" -f body="$body" > /dev/null
+          fi
+
+          if [ -n "$errors" ]; then
+            echo "$errors"
+            exit 1
+          fi

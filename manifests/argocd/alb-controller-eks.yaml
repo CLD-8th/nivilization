@@ -1,0 +1,49 @@
+# 4-2 EKS에 AWS Load Balancer Controller 설치 (ArgoCD가 매일 apply 후 다시 깔아 줌)
+# IAM: eks 스택 aws_iam_role.alb_controller + Pod Identity 연결 (kube-system / aws-load-balancer-controller)
+#      -> SA 이름이 연결과 다르면 권한 없이 뜨므로 serviceAccount.name 을 연결과 꼭 맞출 것
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: aws-load-balancer-controller
+  namespace: argocd
+spec:
+  project: platform
+  source:
+    repoURL: https://aws.github.io/eks-charts
+    chart: aws-load-balancer-controller
+    targetRevision: 1.14.0            # 컨트롤러 v2.14.x (AWS 문서 기준 버전)
+    helm:
+      releaseName: aws-load-balancer-controller
+      values: |
+        clusterName: team05-prod-eks
+        region: ap-northeast-2       
+        vpcTags:                      
+          Name: team05-prod-vpc
+        replicaCount: 1               # 노드가 private-a 한 곳뿐 (Single-AZ)
+        serviceAccount:
+          create: true
+          name: aws-load-balancer-controller
+        enableServiceMutatorWebhook: false   # Service(type LB)를 NLB로 바꾸지 않게. TGB만 씀
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  # 차트가 렌더링할 때마다 웹훅 인증서를 새로 만들어서 계속 OutOfSync 가 되는 것 방지
+  ignoreDifferences:
+    - group: admissionregistration.k8s.io
+      kind: MutatingWebhookConfiguration
+      name: aws-load-balancer-webhook
+      jqPathExpressions: [".webhooks[].clientConfig.caBundle"]
+    - group: admissionregistration.k8s.io
+      kind: ValidatingWebhookConfiguration
+      name: aws-load-balancer-webhook
+      jqPathExpressions: [".webhooks[].clientConfig.caBundle"]
+    - kind: Secret
+      name: aws-load-balancer-tls
+      jsonPointers: [/data]
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - RespectIgnoreDifferences=true
+      - ServerSideApply=true

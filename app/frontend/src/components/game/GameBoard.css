@@ -1,0 +1,89 @@
+.game-board {
+    display: grid;
+    grid-template-columns: repeat(var(--board-cols), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--board-rows), minmax(0, 1fr));
+    gap: 2px;
+    width: 100%;
+    height: 100%;
+    background: #18191d;
+}
+
+.game-tile {
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    border-radius: 0;
+}
+
+.game-tile--han { background: var(--game-nation-han, #d64c4c); }
+.game-tile--wei { background: var(--game-nation-wei, #4578d4); }
+.game-tile--shu { background: var(--game-nation-shu, #d6ad3b); }
+.game-tile--wu { background: var(--game-nation-wu, #45966a); }
+.game-tile--neutral { background: var(--game-neutral, #36393f); }
+
+.game-tile--interactive {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    color: #fff;
+    cursor: not-allowed;
+    overflow: hidden;
+    font-family: inherit;
+    line-height: 1;
+}
+.game-tile--eligible { cursor: pointer; }
+/* 확장 가능한 칸은 Hover 전에도 식별할 수 있게 한다. */
+.game-tile--target { box-shadow: inset 0 0 0 1px rgba(255,255,255,.65); }
+.game-tile--eligible:hover, .game-tile--eligible:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+    z-index: 1;
+}
+.game-tile--locked { background-image: linear-gradient(#0004, #0004); }
+.game-tile--urgent { box-shadow: inset 0 0 0 2px #ffdfa0; }
+.game-tile-timer {
+    font-size: clamp(8px, 1.8vh, 18px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 3px #000;
+    pointer-events: none;
+}
+/* Yellow territory is too bright for a white timer. */
+.game-tile--shu .game-tile-timer,
+.game-tile--shu .game-tile-lock {
+    color: #111214;
+    text-shadow: 0 0 2px rgba(255, 255, 255, 0.6);
+}
+.game-tile-marker {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 24%;
+    height: 24%;
+    border: 1px solid #fff;
+    pointer-events: none;
+}
+.game-tile-lock {
+    position: absolute;
+    bottom: 1px;
+    right: 2px;
+    font-size: 9px;
+    text-shadow: 0 1px 2px #000;
+    pointer-events: none;
+}
+.game-board-announcement {
+    position: absolute;
+    top: 39px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 80%;
+    font-size: 11px;
+    line-height: 14px;
+    color: #e4e4e4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+}

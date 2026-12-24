@@ -1,0 +1,60 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/games/{gameId}/result",
+    "note": "gameId는 양의 정수 ID를 경로에 전달한다. 게임 종료 후 최종 결과 화면에서 호출한다."
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "winnerCountryId": 1,
+        "endedAt": 1796173800000,
+        "countries": [
+          {
+            "countryId": 1,
+            "name": "위",
+            "territoryCount": 217,
+            "territoryRatio": 0.6011
+          },
+          {
+            "countryId": 2,
+            "name": "촉",
+            "territoryCount": 80,
+            "territoryRatio": 0.2216
+          },
+          {
+            "countryId": 3,
+            "name": "오",
+            "territoryCount": 64,
+            "territoryRatio": 0.1773
+          },
+          {
+            "countryId": 4,
+            "name": "한",
+            "territoryCount": 0,
+            "territoryRatio": 0.0
+          }
+        ]
+      }
+    },
+    "note": "ID는 숫자이며, 시각은 Unix epoch 밀리초다. territoryRatio는 territoryCount / 전체 타일 수이며 0~1 비율을 소수점 넷째 자리까지 반올림한다."
+  },
+  "errors": [
+    {
+      "status": 400,
+      "code": "INVALID_REQUEST",
+      "when": "gameId가 양의 정수가 아님"
+    },
+    {
+      "status": 404,
+      "code": "GAME_NOT_FOUND",
+      "when": "존재하지 않는 게임"
+    },
+    {
+      "status": 503,
+      "code": "SHARED_STATE_UNAVAILABLE",
+      "when": "Redis에 접근할 수 없음"
+    }
+  ]
+}

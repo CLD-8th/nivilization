@@ -1,0 +1,4 @@
+.event-replay-page .replay-board .game-tile { display: grid; place-items: center; min-width: 0; overflow: hidden; color: white; }
+.event-replay-page .replay-events small { font-variant-numeric: tabular-nums; }
+.event-replay-page .replay-controls label { display: inline-flex; align-items: center; gap: 6px; }
+.event-replay-page .replay-board { min-height: 0; min-width: 0; max-height: 100%; }

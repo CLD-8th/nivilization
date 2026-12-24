@@ -1,0 +1,134 @@
+name: 롤백
+
+# 이미 ECR에 있는 이전 이미지 태그로 되돌림. 이미지를 새로 빌드하지 않고 매니페스트 저장소의 newTag만 바꿔 main에 올림.
+# 그러면 Argo CD가 EKS와 온프레미스에 반영함(배포와 같은 경로). 실행: Actions > 롤백 > Run workflow > 되돌릴 태그 입력.
+# 되돌릴 태그는 매니페스트 저장소 main의 "chore: 이미지 태그를 …로 변경 (자동)" 커밋 목록에서 찾음.
+# 태그 커밋 방식은 이미지 빌드(image.yml)와 같고, 같은 Deploy key(MANIFESTS_DEPLOY_KEY)와 AWS 역할을 씀.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "되돌릴 이미지 태그 (커밋 앞 7자리, 예: 9fd9902)"
+        required: true
+        type: string
+      reason:
+        description: "롤백 이유 (커밋 메시지와 요약에 남음)"
+        required: false
+        type: string
+
+permissions:
+  id-token: write   # AWS에 OIDC로 로그인하는 데 필요함
+  contents: read
+
+# 이미지 빌드와 같은 그룹이라 두 작업이 동시에 태그를 바꾸지 않음
+concurrency:
+  group: image
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-northeast-2
+  ECR_REPOSITORY: team05/nivilization
+
+jobs:
+  rollback:
+    # AWS 역할은 main 브랜치의 워크플로만 쓸 수 있음
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, team05]
+    timeout-minutes: 10
+    steps:
+      - name: 입력 확인
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if ! printf '%s' "$TAG" | grep -Eq '^[0-9a-f]{7}$'; then
+            echo "::error::태그는 소문자 16진수 7자리여야 합니다. 입력값: ${TAG}"
+            exit 1
+          fi
+
+      - name: 저장소 변수 확인
+        env:
+          AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+        run: |
+          if [ -z "$AWS_ROLE_ARN" ]; then
+            echo "::error::저장소 변수 AWS_ROLE_ARN이 없습니다."
+            exit 1
+          fi
+
+      - name: AWS 로그인(OIDC)
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # 없는 태그로 바꾸면 새 Pod가 이미지를 받지 못해(ImagePullBackOff) 서비스가 멈추므로 먼저 ECR에 있는지 확인함
+      - name: ECR에 이미지가 있는지 확인
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          # 이 AWS 역할에는 ecr:DescribeImages가 없고 ecr:BatchGetImage만 있어서 후자로 확인함(이미지가 없으면 images가 비어 None이 나옴)
+          digest=$(aws ecr batch-get-image --repository-name "$ECR_REPOSITORY" --image-ids imageTag="$TAG" --query 'images[0].imageId.imageDigest' --output text)
+          if [ -z "$digest" ] || [ "$digest" = "None" ]; then
+            echo "::error::ECR(${ECR_REPOSITORY})에 태그 ${TAG} 이미지가 없습니다. 태그를 다시 확인해 주세요."
+            exit 1
+          fi
+          echo "ECR에서 태그 ${TAG}의 이미지를 확인했습니다. (${digest:0:19}…)"
+
+      - name: 매니페스트 이미지 태그 변경
+        env:
+          MANIFESTS_DEPLOY_KEY: ${{ secrets.MANIFESTS_DEPLOY_KEY }}
+          MANIFESTS_REPO: git@github.com:<github_org>/project3-team05-nivilization-manifests.git
+          TAG: ${{ inputs.tag }}
+          REASON: ${{ inputs.reason }}
+        run: |
+          set -euo pipefail
+          if [ -z "$MANIFESTS_DEPLOY_KEY" ]; then
+            echo "::error::저장소 시크릿 MANIFESTS_DEPLOY_KEY가 없습니다."
+            exit 1
+          fi
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          umask 077
+          printf '%s\n' "$MANIFESTS_DEPLOY_KEY" > "$work/key"
+          export GIT_SSH_COMMAND="ssh -i $work/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=$work/known_hosts"
+          git clone -q --depth 1 "$MANIFESTS_REPO" "$work/manifests"
+          cd "$work/manifests"
+          git config user.name "LETUED"
+          git config user.email "<email_address>"
+          msg="chore: 롤백으로 이미지 태그를 ${TAG}로 변경 (수동)"
+          if [ -n "$REASON" ]; then msg="${msg}"$'\n\n'"이유: ${REASON}"; fi
+          pushed=false
+          for attempt in 1 2 3; do
+            before=$(grep -E '^[[:space:]]*newTag:' base/kustomization.yaml | sed -E 's/.*"([^"]*)".*/\1/')
+            sed -i.bak -E "s/^([[:space:]]*newTag: )\"[^\"]*\"/\1\"${TAG}\"/" base/kustomization.yaml
+            rm -f base/kustomization.yaml.bak
+            if git diff --quiet; then
+              echo "newTag가 이미 ${TAG}입니다. 바꿀 것이 없습니다."
+              pushed=true
+              break
+            fi
+            git commit -q -am "$msg"
+            if git push -q origin HEAD:main; then
+              echo "매니페스트의 newTag를 ${before}에서 ${TAG}로 바꿨습니다. ($(git rev-parse --short HEAD))"
+              echo "before=${before}" >> "$GITHUB_ENV"
+              pushed=true
+              break
+            fi
+            echo "push가 밀려서 최신 main을 받아 다시 시도합니다. (${attempt}/3)"
+            git fetch -q origin main
+            git reset -q --hard origin/main
+          done
+          [ "$pushed" = true ] || { echo "::error::매니페스트 저장소에 newTag를 올리지 못했습니다."; exit 1; }
+
+      - name: 요약
+        env:
+          TAG: ${{ inputs.tag }}
+          REASON: ${{ inputs.reason }}
+        run: |
+          {
+            echo "### 이미지 태그를 되돌렸습니다"
+            echo
+            echo "- 되돌린 태그: \`${TAG}\`${before:+ (이전 \`${before}\`)}"
+            [ -n "$REASON" ] && echo "- 이유: ${REASON}"
+            echo "- 반영: Argo CD가 두 클러스터에 반영합니다(EKS 약 1~2분, 온프레미스 약 3~4분). 확인은 응답 헤더 \`x-app-version\`으로 함."
+            echo "- 복구: 다시 되돌릴 때는 이 워크플로에 이전 태그를 입력합니다."
+          } >> "$GITHUB_STEP_SUMMARY"

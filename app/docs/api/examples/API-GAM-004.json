@@ -1,0 +1,75 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/games/{gameId}/snapshot"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "gameStatus": "RUNNING",
+        "stateVersion": 43,
+        "serverTime": 1796173201000,
+        "gameSettings": {
+          "width": 4,
+          "height": 3,
+          "threshold": 0.6,
+          "initialTime": 10,
+          "maxTime": 30
+        },
+        "countries": [
+          {
+            "countryId": "1",
+            "name": "위",
+            "isAlive": true,
+            "territoryCount": 2
+          },
+          {
+            "countryId": "2",
+            "name": "촉",
+            "isAlive": true,
+            "territoryCount": 1
+          }
+        ],
+        "tiles": [
+          {
+            "tileId": "101",
+            "x": 0,
+            "y": 0,
+            "ownerCountryId": "1",
+            "timerEndsAt": null,
+            "timerGeneration": 0,
+            "lastClickCountryId": null
+          },
+          {
+            "tileId": "102",
+            "x": 2,
+            "y": 0,
+            "ownerCountryId": null,
+            "timerEndsAt": 1796173211000,
+            "timerGeneration": 1,
+            "lastClickCountryId": "1"
+          }
+        ]
+      }
+    },
+    "note": "ID는 값이 숫자여도 문자열. 타일 좌표는 x, y(0부터). 국가 목록은 Redis에 등록된 국가만, 타일은 RDS Tiles에서 읽음. 읽는 동안 stateVersion이 바뀌면 최대 3번 다시 읽음"
+  },
+  "errors": [
+    {
+      "status": 400,
+      "code": "INVALID_REQUEST",
+      "when": "gameId 형식 오류"
+    },
+    {
+      "status": 404,
+      "code": "GAME_NOT_FOUND",
+      "when": "존재하지 않는 게임"
+    },
+    {
+      "status": 503,
+      "code": "SHARED_STATE_UNAVAILABLE",
+      "when": "3번 다시 읽어도 stateVersion이 계속 바뀜"
+    }
+  ]
+}

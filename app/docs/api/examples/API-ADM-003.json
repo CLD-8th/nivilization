@@ -1,0 +1,38 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/admin/deployment-lock",
+    "body": {
+      "locked": true,
+      "reason": "애플리케이션 배포 진행"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "locked": true,
+        "reason": "애플리케이션 배포 진행",
+        "changedAt": 1796173201000
+      }
+    },
+    "note": "locked가 false이면 reason은 비워도 됨. 잠금 중에는 ADM-001이 423 DEPLOYMENT_LOCKED로 거부함. 관리자 인증은 아직 없음"
+  },
+  "errors": [
+    {
+      "status": 400,
+      "code": "INVALID_REQUEST",
+      "when": "locked 누락, 잠그는데 reason이 비었거나 200자 초과"
+    },
+    {
+      "status": 403,
+      "code": "STATE_WRITE_FORBIDDEN",
+      "when": "APP_ENVIRONMENT가 eks가 아님(onprem, local 모두)"
+    },
+    {
+      "status": 503,
+      "code": "SHARED_STATE_UNAVAILABLE",
+      "when": "Redis에 쓰지 못함"
+    }
+  ]
+}

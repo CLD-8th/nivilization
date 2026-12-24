@@ -1,0 +1,60 @@
+{
+  "AlarmName": "team05-prod-perf-game-5xx-rate",
+  "ActionsEnabled": false,
+  "Threshold": 1,
+  "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+  "EvaluationPeriods": 3,
+  "DatapointsToAlarm": 2,
+  "TreatMissingData": "missing",
+  "Metrics": [
+    {
+      "Id": "req",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "AWS/ApplicationELB",
+          "MetricName": "RequestCount",
+          "Dimensions": [
+            {
+              "Name": "LoadBalancer",
+              "Value": "app/team05-prod-alb/16e78bdc49673ce1"
+            },
+            {
+              "Name": "TargetGroup",
+              "Value": "targetgroup/team05-prod-tg-game/23f54b95072458e6"
+            }
+          ]
+        },
+        "Period": 60,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    },
+    {
+      "Id": "err",
+      "MetricStat": {
+        "Metric": {
+          "Namespace": "AWS/ApplicationELB",
+          "MetricName": "HTTPCode_Target_5XX_Count",
+          "Dimensions": [
+            {
+              "Name": "LoadBalancer",
+              "Value": "app/team05-prod-alb/16e78bdc49673ce1"
+            },
+            {
+              "Name": "TargetGroup",
+              "Value": "targetgroup/team05-prod-tg-game/23f54b95072458e6"
+            }
+          ]
+        },
+        "Period": 60,
+        "Stat": "Sum"
+      },
+      "ReturnData": false
+    },
+    {
+      "Id": "rate",
+      "Expression": "IF(req>0,100*err/req)",
+      "ReturnData": true
+    }
+  ]
+}

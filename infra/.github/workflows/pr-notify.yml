@@ -1,0 +1,31 @@
+name: PR 알림
+
+# PR이 열리면 팀장에게 리뷰를 요청해 GitHub 알림이 가게 함. 요청이 실패해도 PR을 막지는 않음.
+# 받을 사람은 저장소 변수 PR_REVIEWER로 바꿀 수 있고, 변수가 없으면 LETUED임.
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  notify:
+    if: github.event.pull_request.draft == false
+    runs-on: [self-hosted, linux, team05]
+    continue-on-error: true
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      AUTHOR: ${{ github.event.pull_request.user.login }}
+      REVIEWER: ${{ vars.PR_REVIEWER || 'LETUED' }}
+    steps:
+      - name: 팀장에게 리뷰 요청
+        run: |
+          if [ "$AUTHOR" = "$REVIEWER" ]; then
+            echo "작성자가 ${REVIEWER}라서 건너뜀"
+            exit 0
+          fi
+          gh pr edit "$PR_NUMBER" --repo "$REPO" --add-reviewer "$REVIEWER"
+          echo "${REVIEWER}에게 리뷰를 요청함"

@@ -1,0 +1,10 @@
+.git
+.github
+docs
+docker-compose.yml
+**/node_modules
+**/dist
+**/build
+**/.gradle
+frontend/e2e/.artifacts
+server/build

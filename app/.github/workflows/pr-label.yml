@@ -1,0 +1,21 @@
+name: PR 라벨
+
+# PR이 올라오거나 바뀌면 바꾼 파일 위치를 보고 영역 라벨(server, frontend, documentation)을 붙임.
+# 기준은 .github/labeler.yml에 있음. 라벨은 보조 기능이라 실패해도 PR을 막지 않음.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: [self-hosted, linux, team05]
+    continue-on-error: true
+    steps:
+      # actions/labeler v7.0.0
+      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13
+        with:
+          sync-labels: true

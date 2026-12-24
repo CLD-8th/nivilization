@@ -1,0 +1,28 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+tfplan
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+
+# Lambda 패키지
+*.zip
+
+# terraform plan 출력 (공인 IP, 비밀이 담길 수 있음)
+plan.txt
+plan.raw
+*.tfplan
+
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+*.key
+

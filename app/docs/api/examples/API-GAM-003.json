@@ -1,0 +1,69 @@
+{
+  "request": {
+    "method": "PATCH",
+    "path": "/api/v1/games/{gameId}/participants/me/country",
+    "headers": {
+      "Cookie": "NIV_ID=<토큰>"
+    },
+    "body": {
+      "countryId": "2"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "countryId": "2",
+        "selectedAt": 1796173201000
+      }
+    },
+    "note": "처음 고를 때와 멸망한 뒤 다시 고를 때 같은 경로를 씀. 같은 나라를 다시 고르면 그대로 성공"
+  },
+  "errors": [
+    {
+      "status": 400,
+      "code": "INVALID_REQUEST",
+      "when": "gameId 또는 countryId 형식 오류"
+    },
+    {
+      "status": 401,
+      "code": "IDENTITY_REQUIRED",
+      "when": "NIV_ID 쿠키 없음"
+    },
+    {
+      "status": 401,
+      "code": "IDENTITY_INVALID",
+      "when": "서버가 모르는 토큰"
+    },
+    {
+      "status": 403,
+      "code": "STATE_WRITE_FORBIDDEN",
+      "when": "APP_ENVIRONMENT=onprem"
+    },
+    {
+      "status": 404,
+      "code": "GAME_NOT_FOUND",
+      "when": "존재하지 않는 게임"
+    },
+    {
+      "status": 404,
+      "code": "COUNTRY_NOT_FOUND",
+      "when": "그 판에 없는 국가"
+    },
+    {
+      "status": 409,
+      "code": "GAME_ALREADY_FINISHED",
+      "when": "끝난 판"
+    },
+    {
+      "status": 409,
+      "code": "COUNTRY_NOT_ALIVE",
+      "when": "멸망한 국가를 고름"
+    },
+    {
+      "status": 409,
+      "code": "COUNTRY_ALREADY_SELECTED",
+      "when": "생존 중인 나라가 있는데 다른 나라를 고름"
+    }
+  ]
+}
