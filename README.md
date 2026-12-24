@@ -35,7 +35,7 @@ flowchart LR
 | app/ | 애플리케이션 코드 (Spring Boot 서버, React 화면) |
 | infra/ | Terraform 코드 (네트워크, EKS, 데이터, 하이브리드 전환) |
 | manifests/ | Kubernetes 매니페스트 (Kustomize base·overlays, Argo CD) |
-| docs/ | 커밋 목록(docs/commits), 원본 저장소의 PR 목록 캡처(docs/captures) |
+| docs/ | 회고·남은 과제, 커밋 목록(docs/commits), 원본 저장소의 PR 목록 캡처(docs/captures) |
 
 프로젝트에서는 app · infra · manifests 를 저장소 3개로 나눠 운영했고, 이 저장소는 그 셋을 폴더로 모은 것이다.
 
@@ -75,6 +75,8 @@ flowchart LR
 - **테스트가 배포 경로에 묶여 있지 않음**: 이미지 빌드 단계에서 테스트를 건너뛴다.
 - **앱 중단 중 클릭 대조 미실시**: 온프레미스 앱이 멈춘 동안 들어온 클릭의 유실 여부는 대조하지 못했다.
 - **AppProject 일부 적용**: EKS 하위 앱만 권한을 나눴고, 온프레미스 앱과 Root 앱은 기본 프로젝트를 쓴다.
+
+회고와 우선순위별 남은 과제는 [docs/retrospective.md](docs/retrospective.md)와 [docs/remaining-work.md](docs/remaining-work.md)에 정리했다.
 
 ## 맡은 일
 
